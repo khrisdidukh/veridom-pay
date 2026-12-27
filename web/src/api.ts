@@ -4,7 +4,7 @@ export interface Verdict { verdict: string; findings: string[]; model: string; s
 export interface Milestone { id: string; title: string; criteria: string; amount: string; status: Status; approved_at: number | null; token_id: string | null; verdicts: Verdict[] }
 export interface Project { id: string; client: string; contractor: string; retainage_bps: number; review_period_ns: number; warranty_ns: number; milestones: Milestone[]; retainage_held: string; completed_at: number | null; defect_proven: boolean; retainage_settled: boolean }
 export interface Listing { seller: string; price: string; face_value: string; due_at: number }
-export interface Config { contract: string; explorer: string; roles: Record<Role, { account_id: string; balance: string }>; ai: { model: string; privacy: string; canInspect: boolean } }
+export interface Config { contract: string; explorer: string; roles: Record<Role, { account_id: string; balance: string | null }>; ai: { model: string; privacy: string; canInspect: boolean } }
 export interface State { projects: Project[]; listings: Record<string, Listing>; owners: Record<string, string> }
 
 async function j<T>(r: Response): Promise<T> {

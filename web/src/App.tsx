@@ -51,7 +51,7 @@ export default function App() {
           {(['client', 'contractor', 'investor'] as Role[]).map((r) => (
             <button key={r} className={r === role ? 'role on' : 'role'} onClick={() => setRole(r)} aria-pressed={r === role}>
               <span>{ROLE_LABEL[r]}</span>
-              <small>{config ? `${shortAcct(config.roles[r]?.account_id)} · ${near(config.roles[r]?.balance || '0', 2)} Ⓝ` : '…'}</small>
+              <small>{config ? `${shortAcct(config.roles[r]?.account_id)} · ${config.roles[r]?.balance == null ? '…' : near(config.roles[r].balance!, 2)} Ⓝ` : '…'}</small>
             </button>
           ))}
         </nav>

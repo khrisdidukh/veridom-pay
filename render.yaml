@@ -6,7 +6,7 @@ services:
     plan: free
     buildCommand: cd verifier && npm ci && cd ../server && npm ci && cd ../web && npm ci && npm run build
     startCommand: cd server && node server.mjs
-    healthCheckPath: /api/config
+    healthCheckPath: /healthz
     envVars:
       - key: NODE_VERSION
         value: "22"

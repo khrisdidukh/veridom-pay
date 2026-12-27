@@ -58,7 +58,22 @@ const call = (role, methodName, args, deposit = 0n) => {
   if (!a) throw new Error(`no ${role} account configured`);
   return a.callFunction({ contractId: CONTRACT, methodName, args, gas: 300_000_000_000_000n, deposit });
 };
-const balance = async (id) => (await provider.viewAccount({ accountId: id })).amount.toString();
+// Balances are only shown in the header. If the public NEAR RPC is slow or down, serve the last known value
+// (or null) instead of failing the whole config request.
+const lastBalance = new Map();
+const balance = async (id) => {
+  let timer;
+  try {
+    const timeout = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('RPC timeout')), 4000); });
+    const amount = (await Promise.race([provider.viewAccount({ accountId: id }), timeout])).amount.toString();
+    lastBalance.set(id, amount);
+    return amount;
+  } catch {
+    return lastBalance.get(id) ?? null;
+  } finally {
+    clearTimeout(timer);
+  }
+};
 
 const app = express();
 app.use(express.json({ limit: '1mb' }));
@@ -71,6 +86,9 @@ function cleanError(e) {
   const m = s.match(/Smart contract panicked: ([^"\\]+)/) || s.match(/panicked at[^:]*: ([^"\\]+)/);
   return m ? m[1] : s.slice(0, 400);
 }
+
+// Liveness only: must not depend on the NEAR RPC, otherwise an RPC hiccup restarts a healthy server.
+app.get('/healthz', (_req, res) => res.json({ ok: true }));
 
 app.get('/api/config', wrap(async () => ({
   contract: CONTRACT, rpc: RPC, explorer: 'https://testnet.nearblocks.io',
